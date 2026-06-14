@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xeno CRM | Marketing Campaign Copilot</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN for beautiful stats -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['Fira Code', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    body {
+      background-color: #060913;
+      color: #e2e8f0;
+    }
+    .glass-panel {
+      background: rgba(13, 20, 38, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .glass-panel-glow {
+      background: rgba(13, 20, 38, 0.55);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(99, 102, 241, 0.15);
+      box-shadow: 0 8px 32px 0 rgba(99, 102, 241, 0.04);
+    }
+    .glass-input {
+      background: rgba(8, 12, 24, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.2s ease;
+      color: white;
+    }
+    .glass-input:focus {
+      border-color: rgba(99, 102, 241, 0.6);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+      outline: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(6, 9, 19, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.3);
+    }
+  </style>
+</head>
+<body class="flex min-h-screen">
+  <!-- Desktop Sidebar -->
+  <aside class="w-64 bg-[#0d1425] border-r border-gray-800 flex flex-col justify-between shrink-0 hidden md:flex">
+    <div class="flex-grow flex flex-col pt-5 pb-4 overflow-y-auto">
+      <!-- Logo -->
+      <div class="flex items-center px-6 mb-8 space-x-2.5">
+        <div class="h-9 w-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-white tracking-wide text-lg">XENO</span>
+          <span class="text-[9px] block text-gray-500 font-bold tracking-widest uppercase">Marketing CRM</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-4 space-y-1">
+        <button onclick="navigate('dashboard')" id="nav-dashboard" class="w-full flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition duration-200 gap-3 bg-indigo-600/10 text-indigo-400 border-l-2 border-indigo-500">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button onclick="navigate('customers')" id="nav-customers" class="w-full flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition duration-200 gap-3 text-gray-400 hover:bg-gray-800/40 hover:text-white">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Shopper Directory</span>
+        </button>
+
+        <button onclick="navigate('copilot')" id="nav-copilot" class="w-full flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition duration-200 gap-3 text-gray-400 hover:bg-gray-800/40 hover:text-white">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+          <span>Campaign Copilot</span>
+        </button>
+
+        <button onclick="navigate('campaigns')" id="nav-campaigns" class="w-full flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition duration-200 gap-3 text-gray-400 hover:bg-gray-800/40 hover:text-white">
+          <i data-lucide="megaphone" class="w-4 h-4"></i>
+          <span>Campaign Analytics</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Live Status -->
+    <div class="p-4 border-t border-gray-800/60 bg-gray-900/10">
+      <div class="flex items-center justify-between text-[10px] text-gray-500 font-medium">
+        <span class="flex items-center gap-1.5">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Gateway Connected
+        </span>
+        <button onclick="syncData()" class="text-indigo-400 hover:text-indigo-300 flex items-center gap-0.5">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 inline"></i>
+          Sync
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Header & Navigation -->
+  <div class="flex-grow flex flex-col min-h-screen w-full">
+    <header class="md:hidden border-b border-gray-800 bg-[#0d1425] py-3.5 px-4 flex justify-between items-center shadow-md">
+      <div class="flex items-center space-x-2">
+        <div class="h-7 w-7 rounded-lg bg-gradient-to-tr from-indigo-500 to-violet-600 flex items-center justify-center text-white text-xs">
+          ⚡
+        </div>
+        <span class="font-extrabold text-white text-md tracking-wider">XENO</span>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="navigate('dashboard')" id="m-nav-dashboard" class="p-2 rounded text-indigo-400 bg-indigo-500/10">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        </button>
+        <button onclick="navigate('customers')" id="m-nav-customers" class="p-2 rounded text-gray-400">
+          <i data-lucide="users" class="w-4 h-4"></i>
+        </button>
+        <button onclick="navigate('copilot')" id="m-nav-copilot" class="p-2 rounded text-gray-400">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+        </button>
+        <button onclick="navigate('campaigns')" id="m-nav-campaigns" class="p-2 rounded text-gray-400">
+          <i data-lucide="megaphone" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow p-6 md:p-8 max-w-7xl w-full mx-auto" id="main-view">
+      <!-- Loading view placeholder -->
+      <div class="flex items-center justify-center min-h-[400px]">
+        <div class="text-center space-y-3">
+          <i data-lucide="refresh-cw" class="w-8 h-8 text-indigo-500 animate-spin mx-auto"></i>
+          <p class="text-gray-400 text-sm">Synchronizing marketing engine...</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Ingest Shopper Modal -->
+  <div id="ingest-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 hidden">
+    <div class="bg-[#0e1424] border border-gray-800 rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-gray-800 flex justify-between items-center bg-gray-900/60">
+        <h3 class="font-bold text-white text-lg">Ingest New Shopper</h3>
+        <button onclick="toggleIngestModal(false)" class="text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      
+      <form id="ingest-form" onsubmit="submitIngest(event)" class="p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-400 font-semibold mb-1">First Name *</label>
+            <input type="text" id="ing-first-name" required class="w-full px-3 py-2 rounded-lg glass-input text-white">
+          </div>
+          <div>
+            <label class="block text-gray-400 font-semibold mb-1">Last Name *</label>
+            <input type="text" id="ing-last-name" required class="w-full px-3 py-2 rounded-lg glass-input text-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-gray-400 font-semibold mb-1">Email Address *</label>
+          <input type="email" id="ing-email" required class="w-full px-3 py-2 rounded-lg glass-input text-white">
+        </div>
+
+        <div>
+          <label class="block text-gray-400 font-semibold mb-1">Phone Number *</label>
+          <input type="text" id="ing-phone" required placeholder="+11234567890" class="w-full px-3 py-2 rounded-lg glass-input text-white">
+        </div>
+
+        <div>
+          <label class="block text-gray-400 font-semibold mb-1">City</label>
+          <input type="text" id="ing-city" class="w-full px-3 py-2 rounded-lg glass-input text-white">
+        </div>
+
+        <div class="border-t border-gray-800 pt-3">
+          <label class="block text-indigo-400 font-semibold mb-1">Seed Initial Purchase Amount ($)</label>
+          <input type="number" id="ing-amount" step="0.01" placeholder="0.00" class="w-full px-3 py-2 rounded-lg glass-input text-white">
+        </div>
+
+        <div id="ingest-error" class="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-lg hidden flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4"></i>
+          <span id="ingest-error-text">Error message</span>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3">
+          <button type="button" onclick="toggleIngestModal(false)" class="px-4 py-2 border border-gray-800 hover:bg-gray-800 text-gray-400 rounded-lg font-semibold">
+            Cancel
+          </button>
+          <button type="submit" id="ingest-submit-btn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-semibold shadow">
+            Add Shopper
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application logic JS -->
+  <script src="/app.js"></script>
+</body>
+</html>

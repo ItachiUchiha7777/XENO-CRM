@@ -1,0 +1,17 @@
+{
+  "name": "xeno-crm-monorepo",
+  "version": "1.0.0",
+  "description": "Mini CRM + AI Campaign Copilot + Channel Service Simulator",
+  "scripts": {
+    "install-all": "npm install && npm install --prefix crm-backend && npm install --prefix channel-service",
+    "dev": "node start.js",
+    "start": "node start-production.js"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "mongoose": "^9.7.0"
+  }
+}

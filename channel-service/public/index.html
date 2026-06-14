@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xeno Channel Simulator Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b0f19;
+      color: #f3f4f6;
+    }
+    .code-font {
+      font-family: 'Fira Code', monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="border-b border-gray-800 bg-[#0d1527] py-4 px-6 shadow-md flex justify-between items-center">
+    <div class="flex items-center space-x-3">
+      <div class="h-3 w-3 rounded-full bg-emerald-500 animate-pulse"></div>
+      <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+        XENO <span class="text-xs bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/30 font-medium">Channel Simulator</span>
+      </h1>
+    </div>
+    <div class="flex items-center space-x-4">
+      <button onclick="clearLogs()" class="px-3 py-1.5 text-xs font-semibold text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 rounded transition duration-200">
+        Clear Terminal
+      </button>
+      <span class="text-xs text-gray-500">Port 5001</span>
+    </div>
+  </header>
+
+  <!-- Main Console Layout -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-6 flex flex-col space-y-6">
+    <!-- Intro Card -->
+    <div class="bg-indigo-950/20 border border-indigo-500/10 rounded-xl p-5 flex items-start space-x-4 shadow-sm">
+      <div class="p-3 bg-indigo-500/10 rounded-lg text-indigo-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
+        </svg>
+      </div>
+      <div>
+        <h2 class="font-bold text-white text-lg">Stubbed Channel Simulator Console</h2>
+        <p class="text-sm text-gray-400 mt-1 leading-relaxed">
+          This service intercepts message requests sent by the CRM, queues them, and runs an asynchronous delivery pipeline. Over a span of 10 seconds, it pushes webhook state updates (<code>delivered</code>, <code>opened</code>, <code>clicked</code>, or <code>failed</code>) back to the CRM callback url.
+        </p>
+      </div>
+    </div>
+
+    <!-- Active Terminal Logs -->
+    <div class="flex-1 bg-[#090d16] border border-gray-800 rounded-xl flex flex-col overflow-hidden shadow-inner min-h-[500px]">
+      <!-- Terminal Header -->
+      <div class="bg-gray-900 px-4 py-3 border-b border-gray-800 flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+          <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+          <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+          <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+          <span class="text-xs text-gray-400 code-font ml-3">activity-logger.sh</span>
+        </div>
+        <div class="text-xs text-emerald-400 font-semibold flex items-center space-x-1.5 animate-pulse">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Listening for dispatches...</span>
+        </div>
+      </div>
+
+      <!-- Log Content -->
+      <div id="logs-container" class="flex-1 p-6 overflow-y-auto space-y-3 code-font text-xs md:text-sm">
+        <!-- Log lines get appended here -->
+        <div class="text-gray-500 text-center py-20">No dispatches logged yet. Send a campaign from the CRM to start simulation.</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-800 bg-[#0d1527]/40 py-3 text-center text-xs text-gray-500 mt-auto">
+    Xeno CRM Take-Home Engineering Assignment
+  </footer>
+
+  <script>
+    const logsContainer = document.getElementById('logs-container');
+
+    async function fetchLogs() {
+      try {
+        const res = await fetch('/api/logs');
+        const data = await res.json();
+        renderLogs(data);
+      } catch (err) {
+        console.error('Error fetching logs:', err);
+      }
+    }
+
+    function renderLogs(logs) {
+      if (logs.length === 0) {
+        logsContainer.innerHTML = `<div class="text-gray-500 text-center py-20">No dispatches logged yet. Send a campaign from the CRM to start simulation.</div>`;
+        return;
+      }
+
+      logsContainer.innerHTML = '';
+      logs.forEach(log => {
+        const dateStr = new Date(log.timestamp).toLocaleTimeString();
+        let logLine = '';
+
+        // Determine icon & color based on log type and details
+        let badgeColor = '';
+        let badgeText = '';
+        let detailsText = log.details;
+
+        if (log.type === 'incoming_request') {
+          badgeColor = 'bg-blue-500/10 text-blue-400 border-blue-500/20';
+          badgeText = 'INCOMING DISPATCH';
+        } else if (log.type === 'simulation_update') {
+          if (log.details.includes('failed')) {
+            badgeColor = 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+          } else if (log.details.includes('clicked')) {
+            badgeColor = 'bg-teal-500/10 text-teal-400 border-teal-500/20';
+          } else if (log.details.includes('opened')) {
+            badgeColor = 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+          } else {
+            badgeColor = 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20';
+          }
+          badgeText = 'SIMULATOR STATE';
+        } else if (log.type === 'webhook_sent') {
+          if (log.details.includes('FAILED')) {
+            badgeColor = 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse';
+          } else {
+            badgeColor = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+          }
+          badgeText = 'WEBHOOK SENT';
+        }
+
+        const channelUpper = log.channel.toUpperCase();
+        let channelBadge = '';
+        if (log.channel === 'whatsapp') {
+          channelBadge = `<span class="bg-green-600/20 text-green-400 border border-green-500/30 px-1.5 py-0.5 rounded text-[10px]">${channelUpper}</span>`;
+        } else if (log.channel === 'email') {
+          channelBadge = `<span class="bg-purple-600/20 text-purple-400 border border-purple-500/30 px-1.5 py-0.5 rounded text-[10px]">${channelUpper}</span>`;
+        } else if (log.channel === 'sms') {
+          channelBadge = `<span class="bg-cyan-600/20 text-cyan-400 border border-cyan-500/30 px-1.5 py-0.5 rounded text-[10px]">${channelUpper}</span>`;
+        } else {
+          channelBadge = `<span class="bg-orange-600/20 text-orange-400 border border-orange-500/30 px-1.5 py-0.5 rounded text-[10px]">${channelUpper}</span>`;
+        }
+
+        const logDiv = document.createElement('div');
+        logDiv.className = 'border-b border-gray-900 pb-2 flex flex-col md:flex-row md:items-start md:space-x-3 hover:bg-gray-800/10 px-2 py-1.5 rounded transition duration-150';
+        
+        logDiv.innerHTML = `
+          <span class="text-gray-500 shrink-0 font-medium select-none">[${dateStr}]</span>
+          <div class="flex flex-wrap items-center gap-1.5 mb-1 md:mb-0 shrink-0">
+            <span class="border px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider ${badgeColor}">${badgeText}</span>
+            ${channelBadge}
+          </div>
+          <div class="flex-1">
+            <span class="text-gray-300">${detailsText}</span>
+            <span class="text-gray-500 text-xs block mt-0.5">Recipient: ${log.recipient} &middot; Msg ID: ${log.messageId} &middot; Campaign: ${log.campaignId}</span>
+          </div>
+        `;
+        logsContainer.appendChild(logDiv);
+      });
+    }
+
+    async function clearLogs() {
+      try {
+        await fetch('/api/logs/clear', { method: 'POST' });
+        fetchLogs();
+      } catch (err) {
+        console.error('Error clearing logs:', err);
+      }
+    }
+
+    // Poll logs every 1000ms
+    setInterval(fetchLogs, 1000);
+    // Initial fetch
+    fetchLogs();
+  </script>
+</body>
+</html>

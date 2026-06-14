@@ -7,6 +7,7 @@ export default defineConfig({
   server: {
     port: 5173,
     host: '0.0.0.0',
+    allowedHosts: ['xeno-crm-client-ugc6.onrender.com'],
     proxy: {
       '/api': {
         target: 'http://localhost:5000',

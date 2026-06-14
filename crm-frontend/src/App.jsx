@@ -26,11 +26,16 @@ export default function App() {
         fetch(`${apiBase}/api/customers`),
         fetch(`${apiBase}/api/campaigns`)
       ]);
+      
+      if (!custRes.ok || !campRes.ok) {
+        throw new Error(`API error: ${custRes.status} / ${campRes.status}`);
+      }
+      
       const custData = await custRes.json();
       const campData = await campRes.json();
       
-      setCustomers(custData);
-      setCampaigns(campData);
+      setCustomers(Array.isArray(custData) ? custData : []);
+      setCampaigns(Array.isArray(campData) ? campData : []);
     } catch (error) {
       console.error('Error synchronizing CRM data:', error);
     } finally {
@@ -64,15 +69,19 @@ export default function App() {
         if (msg.event === 'campaign_created' || msg.event === 'campaign_updated' || msg.event === 'log_updated') {
           // Silently refresh campaigns
           const campRes = await fetch(`${apiBase}/api/campaigns`);
-          const campData = await campRes.json();
-          setCampaigns(campData);
+          if (campRes.ok) {
+            const campData = await campRes.json();
+            if (Array.isArray(campData)) setCampaigns(campData);
+          }
         }
 
         if (msg.event === 'customer_added') {
           // Silently refresh customers
           const custRes = await fetch(`${apiBase}/api/customers`);
-          const custData = await custRes.json();
-          setCustomers(custData);
+          if (custRes.ok) {
+            const custData = await custRes.json();
+            if (Array.isArray(custData)) setCustomers(custData);
+          }
         }
       } catch (err) {
         console.error('[WebSocket] Error handling message:', err);

@@ -134,6 +134,13 @@ async function syncData() {
       fetch('/api/customers'),
       fetch('/api/campaigns')
     ]);
+    
+    if (!custRes.ok || !campRes.ok) {
+      const custErr = !custRes.ok ? await custRes.json().catch(() => ({})) : {};
+      const campErr = !campRes.ok ? await campRes.json().catch(() => ({})) : {};
+      throw new Error(custErr.error || campErr.error || 'API server returned an error');
+    }
+    
     state.customers = await custRes.json();
     state.campaigns = await campRes.json();
     
@@ -143,7 +150,7 @@ async function syncData() {
     mainView.innerHTML = `
       <div class="p-6 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-lg text-center max-w-md mx-auto mt-20">
         <p class="font-bold">Sync Error</p>
-        <p class="text-xs mt-1">Unable to connect to CRM backend API. Please make sure server.js is running.</p>
+        <p class="text-xs mt-1">${err.message || 'Unable to connect to CRM backend API. Please make sure server.js is running.'}</p>
       </div>
     `;
   }

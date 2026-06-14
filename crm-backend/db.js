@@ -78,7 +78,7 @@ async function getDb() {
       const { MongoMemoryServer } = require('mongodb-memory-server');
       mongodServer = await MongoMemoryServer.create({
         binary: {
-          version: '6.0.14'
+          version: '7.0.15'
         }
       });
       const memoryUri = mongodServer.getUri();
